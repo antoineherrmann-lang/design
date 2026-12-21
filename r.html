@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Redirection</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#14100c;color:#f5ecdc;font-family:"Google Sans",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+main{max-width:420px}
+h1{font-size:22px;margin:0 0 10px}
+p{margin:0;color:#a99a88;line-height:1.5}
+.dot{width:54px;height:54px;border-radius:50%;margin:0 auto 20px;background:linear-gradient(160deg,#a05f22,#e9c877)}
+@media (prefers-color-scheme:light){body{background:#f4ecdd;color:#2a1c0e}p{color:#7d6a56}}
+</style>
+</head>
+<body>
+<main><div class="dot"></div><h1 id="t">Redirection…</h1><p id="m"></p></main>
+<script>
+/* Design — page de relais des QR codes à durée limitée.
+   Adresse : r.html#<fin>.<début>.<lien>.<repli>  (dates en minutes depuis 1970, base 36 ; liens en base64url) */
+(function () {
+  var T = document.getElementById('t'), M = document.getElementById('m');
+  function show(t, m) { T.textContent = t; M.textContent = m; }
+  function dec(s) { if (!s) return ''; s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return new TextDecoder().decode(Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); })); }
+  function safe(u) { return /^(https?:\/\/|mailto:|tel:)/i.test(u) ? u : ''; }
+  function fmt(min) { return new Date(min * 60000).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }); }
+  try {
+    var p = location.hash.slice(1).split('.'), end = parseInt(p[0], 36), start = p[1] ? parseInt(p[1], 36) : 0, url = safe(dec(p[2])), back = safe(dec(p[3])), now = Date.now() / 60000;
+    if (!url || !end) return show('Lien invalide', 'Ce QR code est incomplet ou endommagé.');
+    if (start && now < start) return show('Pas encore actif', 'Ce QR code sera actif à partir du ' + fmt(start) + '.');
+    if (now > end) { if (back) return location.replace(back); return show('QR code expiré', 'Ce QR code n’est plus actif depuis le ' + fmt(end) + '.'); }
+    location.replace(url);
+  } catch (e) { show('Lien invalide', 'Ce QR code est incomplet ou endommagé.'); }
+})();
+</script>
+</body>
+</html>
